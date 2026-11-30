@@ -12,6 +12,13 @@ export function useExperienceViewModel() {
   const query = ref('')
   const category = ref('Tümü')
   const sort = ref('recent')
+  const sortComparators = {
+    recent: (a, b) => b.date.localeCompare(a.date),
+    priceAsc: (a, b) => a.price - b.price,
+    priceDesc: (a, b) => b.price - a.price,
+    ratingAsc: (a, b) => a.rating - b.rating,
+    ratingDesc: (a, b) => b.rating - a.rating,
+  }
   const editorOpen = ref(false)
   const editing = ref(null)
 
@@ -21,7 +28,7 @@ export function useExperienceViewModel() {
     return experiences.value
       .filter((item) => category.value === 'Tümü' || item.category === category.value)
       .filter((item) => !normalized || `${item.name} ${item.place} ${item.note} ${item.category}`.toLocaleLowerCase('tr-TR').includes(normalized))
-      .sort((a, b) => sort.value === 'price' ? a.price - b.price : b.date.localeCompare(a.date))
+      .sort(sortComparators[sort.value] || sortComparators.recent)
   })
   const averageRating = computed(() => experiences.value.length ? (experiences.value.reduce((sum, item) => sum + item.rating, 0) / experiences.value.length).toFixed(1) : '—')
   const totalSpend = computed(() => experiences.value.reduce((sum, item) => {
