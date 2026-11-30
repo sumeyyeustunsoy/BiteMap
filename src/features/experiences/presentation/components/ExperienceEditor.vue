@@ -1,12 +1,52 @@
 <script setup>
-import { reactive, watch } from 'vue'
-import { X } from 'lucide-vue-next'
+import { reactive, ref, watch } from 'vue'
+import { ImagePlus, X } from 'lucide-vue-next'
 
 const props = defineProps({ open: Boolean, experience: { type: Object, default: null } })
 const emit = defineEmits(['close', 'save'])
 const blank = () => ({ name: '', place: '', price: '', rating: 5, category: 'Öğle yemeği', note: '', date: new Date().toISOString().slice(0, 10), image: '' })
 const form = reactive(blank())
+const fileInput = ref(null)
+const imageError = ref('')
 watch(() => [props.open, props.experience], () => { Object.assign(form, props.experience ? { ...props.experience } : blank()) }, { immediate: true })
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(image.naturalWidth * scale)
+      canvas.height = Math.round(image.naturalHeight * scale)
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+      canvas.toBlob((blob) => {
+        URL.revokeObjectURL(objectUrl)
+        if (!blob) return reject(new Error('Fotoğraf dönüştürülemedi.'))
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = () => reject(new Error('Fotoğraf okunamadı.'))
+        reader.readAsDataURL(blob)
+      }, 'image/jpeg', 0.78)
+    }
+    image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Bu fotoğraf açılamadı.')) }
+    image.src = objectUrl
+  })
+}
+
+async function selectImage(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  imageError.value = ''
+  if (!file.type.startsWith('image/')) { imageError.value = 'Lütfen bir fotoğraf dosyası seç.'; return }
+  if (file.size > 15 * 1024 * 1024) { imageError.value = 'Fotoğraf 15 MB’dan küçük olmalı.'; return }
+  try { form.image = await compressImage(file) }
+  catch (error) { imageError.value = error.message }
+}
+
+function removeImage() { form.image = ''; imageError.value = '' }
+
 function submit() {
   if (!form.name.trim() || !form.price || Number(form.price) < 0) return
   emit('save', { ...form })
@@ -24,7 +64,18 @@ function submit() {
         <label><span class="label">Kategori</span><select v-model="form.category" class="field"><option>Öğle yemeği</option><option>Kahvaltı</option><option>Tatlı</option><option>İçecek</option><option>Akşam yemeği</option><option>Sokak lezzeti</option><option>Diğer</option></select></label>
         <label><span class="label">Puanın (1–5)</span><select v-model.number="form.rating" class="field"><option :value="5">5 — Bayıldım</option><option :value="4">4 — Çok iyi</option><option :value="3">3 — Fena değil</option><option :value="2">2 — Beklentimin altında</option><option :value="1">1 — Beğenmedim</option></select></label>
         <label><span class="label">Denediğin tarih</span><input v-model="form.date" type="date" class="field" /></label>
-        <label><span class="label">Fotoğraf bağlantısı (isteğe bağlı)</span><input v-model="form.image" type="url" class="field" placeholder="https://…" /></label>
+        <div>
+          <span class="label">Yemek fotoğrafı</span>
+          <input ref="fileInput" class="sr-only" type="file" accept="image/*" aria-label="Cihazdan yemek fotoğrafı seç" @change="selectImage" />
+          <div v-if="form.image" class="flex h-11 items-center gap-2 rounded-xl border border-black/10 bg-white p-1.5">
+            <img :src="form.image" alt="Seçilen yemek fotoğrafının önizlemesi" class="h-8 w-10 rounded-lg object-cover" />
+            <span class="min-w-0 flex-1 truncate text-xs font-semibold text-leaf">Fotoğraf seçildi</span>
+            <button type="button" class="rounded-lg px-2 py-1 text-xs font-bold text-leaf hover:bg-[#eef4df]" @click="fileInput?.click()">Değiştir</button>
+            <button type="button" class="rounded-lg p-1.5 text-muted hover:bg-black/5" aria-label="Fotoğrafı kaldır" @click="removeImage"><X :size="15" /></button>
+          </div>
+          <button v-else type="button" class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#b8c6ba] bg-white px-3 text-sm font-semibold text-leaf transition hover:border-leaf hover:bg-[#f2f7ec]" @click="fileInput?.click()"><ImagePlus :size="17" /> Bilgisayardan veya telefondan seç</button>
+          <p v-if="imageError" class="mt-1 text-xs font-medium text-red-600">{{ imageError }}</p>
+        </div>
         <label class="sm:col-span-2"><span class="label">Kısa notun</span><textarea v-model="form.note" maxlength="240" rows="2" class="field note-field resize-none" placeholder="Tadı, porsiyonu, fiyatına değer miydi?" /></label>
         <div class="-mx-5 mt-0.5 flex gap-3 border-t border-black/5 bg-paper px-5 pb-4 pt-2 sm:-mx-8 sm:col-span-2 sm:px-8 sm:pb-5"><button type="button" class="flex-1 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-bold" @click="emit('close')">Vazgeç</button><button class="flex-1 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-leaf">{{ experience ? 'Değişiklikleri kaydet' : 'Keşfi kaydet' }}</button></div>
       </form>
