@@ -9,5 +9,6 @@ export function createExperience(input) {
     note: (input.note || '').trim(),
     date: input.date || new Date().toISOString().slice(0, 10),
     image: input.image || '',
+    isFavorite: Boolean(input.isFavorite),
   }
 }

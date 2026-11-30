@@ -36,6 +36,10 @@ export function useExperienceViewModel() {
     experiences.value = experiences.value.filter((item) => item.id !== id)
     persist()
   }
+  function toggleFavoriteExperience(id) {
+    experiences.value = experiences.value.map((item) => item.id === id ? { ...item, isFavorite: !item.isFavorite } : item)
+    persist()
+  }
 
-  return { experiences, filteredExperiences, categories, query, category, sort, editorOpen, editing, averageRating, totalSpend, openCreate, openEdit, closeEditor, saveExperience, deleteExperience }
+  return { experiences, filteredExperiences, categories, query, category, sort, editorOpen, editing, averageRating, totalSpend, openCreate, openEdit, closeEditor, saveExperience, deleteExperience, toggleFavoriteExperience }
 }

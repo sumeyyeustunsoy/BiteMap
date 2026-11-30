@@ -1,9 +1,9 @@
 <script setup>
-import { MapPin, Star, Pencil, Trash2, Utensils } from 'lucide-vue-next'
+import { MapPin, Star, Pencil, Trash2, Utensils, Heart } from 'lucide-vue-next'
 import { formatDate, formatPrice } from '../../../../shared/utils/formatters.js'
 
 defineProps({ experience: { type: Object, required: true } })
-defineEmits(['edit', 'delete'])
+defineEmits(['edit', 'delete', 'favorite'])
 const fallbackImage = 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80'
 </script>
 
@@ -12,7 +12,8 @@ const fallbackImage = 'https://images.unsplash.com/photo-1547592180-85f173990554
     <div class="relative h-48 overflow-hidden bg-[#e9eee4]">
       <img :src="experience.image || fallbackImage" :alt="experience.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
       <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-ink">{{ experience.category }}</span>
-      <div class="absolute right-3 top-3 flex gap-2 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+      <button type="button" :aria-label="experience.isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'" :aria-pressed="Boolean(experience.isFavorite)" class="absolute right-3 top-3 rounded-full bg-white p-2 shadow transition hover:scale-105" @click="$emit('favorite', experience.id)"><Heart :size="17" :class="experience.isFavorite ? 'fill-rose-500 text-rose-500' : 'text-ink'" /></button>
+      <div class="absolute right-3 top-14 flex gap-2 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100 max-sm:opacity-100">
         <button aria-label="Düzenle" class="rounded-full bg-white p-2 text-ink shadow" @click="$emit('edit', experience)"><Pencil :size="15" /></button>
         <button aria-label="Sil" class="rounded-full bg-white p-2 text-red-600 shadow" @click="$emit('delete', experience.id)"><Trash2 :size="15" /></button>
       </div>
