@@ -55,3 +55,25 @@ git commit -m "Create BiteMap food discovery app"
 ## Not
 
 Bu çalışma, proje yönergesinde listelenen CRUD, JavaScript kütüphanesi ve LocalStorage beklentilerini karşılayacak biçimde hazırlanmıştır. PDF'nin tam içeriği bu klasörde bulunmadığından madde madde son karşılaştırma yapılmamıştır.
+
+## Ekran görüntüleri
+
+### Ana sayfa
+
+![BiteMap ana sayfa](screenshots/anasayfa.png)
+
+### Keşiflerim
+
+![Keşiflerim ekranı](screenshots/kesiflerim.png)
+
+### Keşif düzenleme
+
+![Keşif düzenleme ekranı](screenshots/dzenle_ekrani.png)
+
+### Düzenleme ve silme
+
+![Keşif düzenleme ve silme işlemleri](screenshots/duzenle_sil.png)
+
+### Kişisel harita ve mekânlar
+
+![Kişisel harita ve mekânlar ekranı](screenshots/mekanyerleri.png)
