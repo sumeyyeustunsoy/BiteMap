@@ -67,7 +67,7 @@ function submit() {
 
 <template>
   <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-ink/45 p-3 backdrop-blur-sm sm:p-5" @click.self="emit('close')">
-    <section class="flex h-[calc(100dvh-1.5rem)] max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] bg-paper shadow-2xl sm:h-auto sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-[1.7rem]" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <section class="flex h-[85dvh] max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] bg-paper shadow-2xl sm:h-auto sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-[1.7rem]" role="dialog" aria-modal="true" aria-labelledby="editor-title">
       <header class="flex shrink-0 items-start justify-between px-5 pb-2 pt-4 sm:px-8 sm:pb-3 sm:pt-5"><div><p class="text-[.68rem] font-bold uppercase tracking-[.16em] text-leaf">Yeni keşif</p><h2 id="editor-title" class="mt-0.5 font-display text-xl font-extrabold sm:text-2xl">{{ experience ? 'Kaydı düzenle' : 'Ne tattın?' }}</h2></div><button aria-label="Kapat" class="rounded-full bg-white p-2" @click="emit('close')"><X :size="18" /></button></header>
       <form class="grid min-h-0 flex-1 touch-pan-y gap-2 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-5 pb-0 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-2 sm:px-8" @submit.prevent="submit">
         <label class="sm:col-span-2"><span class="label">Yemek adı *</span><input v-model="form.name" required maxlength="70" class="field" placeholder="Örn. Mantarlı risotto" /></label>
