@@ -1,0 +1,41 @@
+import { computed, ref } from 'vue'
+import { createExperience } from '../../domain/entities/Experience.js'
+import { LocalExperienceRepository } from '../../data/repositories/LocalExperienceRepository.js'
+
+export function useExperienceViewModel() {
+  const repository = new LocalExperienceRepository()
+  const experiences = ref(repository.getAll())
+  const query = ref('')
+  const category = ref('Tümü')
+  const sort = ref('recent')
+  const editorOpen = ref(false)
+  const editing = ref(null)
+
+  const categories = computed(() => ['Tümü', ...new Set(experiences.value.map((item) => item.category))])
+  const filteredExperiences = computed(() => {
+    const normalized = query.value.trim().toLocaleLowerCase('tr-TR')
+    return experiences.value
+      .filter((item) => category.value === 'Tümü' || item.category === category.value)
+      .filter((item) => !normalized || `${item.name} ${item.place} ${item.note} ${item.category}`.toLocaleLowerCase('tr-TR').includes(normalized))
+      .sort((a, b) => sort.value === 'price' ? a.price - b.price : b.date.localeCompare(a.date))
+  })
+  const averageRating = computed(() => experiences.value.length ? (experiences.value.reduce((sum, item) => sum + item.rating, 0) / experiences.value.length).toFixed(1) : '—')
+  const totalSpend = computed(() => experiences.value.reduce((sum, item) => sum + item.price, 0))
+
+  function persist() { repository.saveAll(experiences.value) }
+  function openCreate() { editing.value = null; editorOpen.value = true }
+  function openEdit(item) { editing.value = { ...item }; editorOpen.value = true }
+  function closeEditor() { editorOpen.value = false; editing.value = null }
+  function saveExperience(input) {
+    const experience = createExperience({ ...input, id: editing.value?.id })
+    if (editing.value) experiences.value = experiences.value.map((item) => item.id === experience.id ? experience : item)
+    else experiences.value = [experience, ...experiences.value]
+    persist(); closeEditor()
+  }
+  function deleteExperience(id) {
+    experiences.value = experiences.value.filter((item) => item.id !== id)
+    persist()
+  }
+
+  return { experiences, filteredExperiences, categories, query, category, sort, editorOpen, editing, averageRating, totalSpend, openCreate, openEdit, closeEditor, saveExperience, deleteExperience }
+}
