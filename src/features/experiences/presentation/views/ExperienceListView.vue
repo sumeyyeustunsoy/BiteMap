@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search, Plus, MapPin, Star, Wallet, SlidersHorizontal, Utensils, Compass, Map, ArrowDownUp, ChevronDown, Sparkles, X } from 'lucide-vue-next'
 import ExperienceCard from '../components/ExperienceCard.vue'
 import ExperienceEditor from '../components/ExperienceEditor.vue'
+import PersonalMapDialog from '../components/PersonalMapDialog.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import FavoritesView from './FavoritesView.vue'
 import { useExperienceViewModel } from '../viewmodels/useExperienceViewModel.js'
@@ -10,6 +11,7 @@ import { formatPrice } from '../../../../shared/utils/formatters.js'
 
 const vm = useExperienceViewModel()
 const deleteTarget = ref(null)
+const mapOpen = ref(false)
 const currentPage = ref(window.location.hash === '#/favorites' ? 'favorites' : 'discoveries')
 function syncPageFromHistory() { currentPage.value = window.location.hash === '#/favorites' ? 'favorites' : 'discoveries' }
 function navigatePage(page) {
@@ -60,7 +62,7 @@ function confirmRemove() {
       </section>
 
       <section id="discover" class="mt-12 scroll-mt-24">
-        <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-leaf">Lezzet arşivin</p><h2 class="mt-1 font-display text-3xl font-extrabold tracking-tight">Keşiflerim <span class="text-muted">({{ vm.experiences.value.length }})</span></h2></div><button class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-bold"><Compass :size="16" class="text-leaf" /> Kişisel haritam</button></div>
+        <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-leaf">Lezzet arşivin</p><h2 class="mt-1 font-display text-3xl font-extrabold tracking-tight">Keşiflerim <span class="text-muted">({{ vm.experiences.value.length }})</span></h2></div><button class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-bold" @click="mapOpen = true"><Compass :size="16" class="text-leaf" /> Kişisel haritam</button></div>
         <div class="mt-6 flex flex-col gap-3 md:flex-row"><div class="relative flex-1"><Search :size="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-muted" /><input v-model="vm.query.value" class="w-full rounded-full border border-black/10 bg-white py-3 pl-11 pr-10 text-sm outline-none transition focus:border-leaf" placeholder="Yemek, mekân veya not ara…" /><button v-if="vm.query.value" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted" aria-label="Aramayı temizle" @click="vm.query.value = ''"><X :size="15" /></button></div><label class="relative"><SlidersHorizontal :size="16" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-leaf" /><select v-model="vm.category.value" class="w-full appearance-none rounded-full border border-black/10 bg-white py-3 pl-10 pr-9 text-sm font-semibold outline-none md:w-48"><option v-for="item in vm.categories.value" :key="item">{{ item }}</option></select></label><div ref="sortDropdown" class="relative w-full md:w-64"><button type="button" class="relative w-full rounded-full border border-black/10 bg-white py-3 pl-9 pr-8 text-left text-sm font-semibold outline-none transition focus:border-leaf" aria-haspopup="listbox" :aria-expanded="sortOpen" @click.stop="sortOpen = !sortOpen"><ArrowDownUp :size="16" class="absolute left-4 top-1/2 -translate-y-1/2 text-leaf" /><span>{{ vm.sort.value === 'recent' ? 'En yeni' : 'Fiyat: düşükten yükseğe' }}</span><ChevronDown :size="16" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted" /></button><div v-if="sortOpen" class="absolute right-0 top-full z-40 mt-1 w-full overflow-hidden rounded-xl border border-black/10 bg-white shadow-card" role="listbox" aria-label="Sıralama seçeneği"><button type="button" class="w-full whitespace-normal break-words px-4 py-2.5 text-left text-sm leading-5 transition hover:bg-[#f2f7ec]" :class="vm.sort.value === 'recent' ? 'bg-[#eef4df] font-semibold text-ink' : 'text-[#3d4942]'" role="option" :aria-selected="vm.sort.value === 'recent'" @click="selectSort('recent')">En yeni</button><button type="button" class="w-full whitespace-normal break-words px-4 py-2.5 text-left text-sm leading-5 transition hover:bg-[#f2f7ec]" :class="vm.sort.value === 'price' ? 'bg-[#eef4df] font-semibold text-ink' : 'text-[#3d4942]'" role="option" :aria-selected="vm.sort.value === 'price'" @click="selectSort('price')">Fiyat: düşükten yükseğe</button></div></div></div>
         <div v-if="vm.filteredExperiences.value.length" class="mt-6 scroll-mt-24 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><ExperienceCard v-for="item in vm.filteredExperiences.value" :key="item.id" :experience="item" @edit="vm.openEdit" @delete="remove" @favorite="vm.toggleFavoriteExperience" /></div>
         <div v-else class="mt-6 scroll-mt-24 rounded-[1.5rem] border border-dashed border-[#cdd5cc] bg-white/70 px-6 py-14 text-center"><span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#eef4df] text-leaf"><Search :size="24" /></span><h3 class="mt-4 font-display text-xl font-extrabold">{{ vm.experiences.value.length ? 'Bu aramayla eşleşen keşif yok' : 'Lezzet arşivin henüz boş' }}</h3><p class="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{{ vm.experiences.value.length ? 'Başka bir yemek veya mekân adı dene.' : 'İlk yemeğini ekle; fiyatını, puanını ve küçük notunu burada sakla.' }}</p><button v-if="!vm.experiences.value.length" class="mt-5 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white" @click="vm.openCreate">İlk keşfini kaydet</button></div>
@@ -69,6 +71,7 @@ function confirmRemove() {
     </main>
     <FavoritesView v-else :experiences="vm.experiences.value" @edit="vm.openEdit" @delete="remove" @favorite="vm.toggleFavoriteExperience" @browse="navigatePage('discoveries')" />
     <ExperienceEditor :open="vm.editorOpen.value" :experience="vm.editing.value" @close="vm.closeEditor" @save="vm.saveExperience" />
+    <PersonalMapDialog v-if="mapOpen" :experiences="vm.experiences.value" @close="mapOpen = false" @add="mapOpen = false; vm.openCreate()" />
     <ConfirmDialog :open="Boolean(deleteTarget)" :item-name="deleteTarget?.name || ''" @close="deleteTarget = null" @confirm="confirmRemove" />
   </div>
 </template>
