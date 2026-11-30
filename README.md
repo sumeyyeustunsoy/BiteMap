@@ -1,60 +1,78 @@
 # BiteMap
 
-Yemek deneyimlerini, mekânları, fiyatları, puanları ve kişisel notları kaydetmek için Vue 3 + Tailwind CSS ile hazırlanmış tek sayfalı web uygulaması.
+Yemek deneyimlerini ve gittiğin mekânları; fiyat, puan ve kişisel notlarınla kaydedebileceğin Vue 3 ve Tailwind CSS ile hazırlanmış bir web uygulaması.
 
-## Gereksinimler
+**Canlı uygulama:** [bitemap-dm9z.netlify.app](https://bitemap-dm9z.netlify.app)
 
-- Node.js 20.19+ veya 22.12+
-- npm
+## Neler yapabilirsin?
+
+- Yemek keşfi ekleyebilir; yemek adı, mekân, fiyat, kategori, puan, tarih, fotoğraf ve kısa not bilgilerini kaydedebilirsin.
+- Kayıtlarını listeleyebilir, düzenleyebilir veya silebilirsin.
+- Yemek, mekân ya da not adına göre arama yapabilir; kategoriye göre filtreleyebilirsin.
+- Keşifleri tarihe, fiyata veya puana göre artan ya da azalan sıralayabilirsin.
+- Kalp simgesiyle keşiflerini favorilere ekleyip ayrı bir ekranda görebilirsin.
+- Kişisel haritanda kaydettiğin mekânları arayabilir ve Google Haritalar'da açabilirsin.
+- Ana sayfadaki toplam keşif, ortalama puan ve harcama bilgilerini takip edebilirsin.
+
+## Nasıl kullanılır?
+
+### Keşif ekleme
+
+Üst menüdeki **Keşif ekle** düğmesine veya ana sayfadaki keşif ekleme düğmesine tıkla. Formu doldurup **Keşfi kaydet** seçeneğine bas. Yemek adı ve fiyat zorunludur; diğer alanlar isteğe bağlıdır.
+
+### Kayıtları bulma ve sıralama
+
+**Keşiflerim** ekranındaki arama alanı yemek, mekân veya notlarda arama yapar. Yanındaki kategori menüsüyle kayıtları filtreleyebilir; sıralama menüsünden en yeni, fiyat veya puan sırasını seçebilirsin. Ana sayfada en fazla 6 keşif gösterilir. Daha fazla kaydın varsa **Daha fazla** düğmesiyle tüm listeyi açabilirsin.
+
+### Düzenleme ve silme
+
+Bilgisayarda bir keşif kartının fotoğraf alanının üzerine geldiğinde **düzenle** ve **sil** düğmeleri görünür. Klavyeyle gezinirken bu düğmeler odaklandığında da görünür. Telefonda dokunmatik kullanım için düğmeler sürekli görünür. Silme işlemi onay penceresiyle tamamlanır.
+
+### Favoriler ve kişisel harita
+
+Karttaki kalp simgesi keşfi favorilere ekler veya favorilerden çıkarır. Üst menüden **Favorilerim** ekranını açabilirsin. **Kişisel haritam** düğmesi, keşiflerinde kaydettiğin mekânları listeler; her mekânı arayabilir ve Google Haritalar'da açabilirsin. Haritada bir mekânın görünmesi için keşfe mekân adı eklenmiş olmalıdır.
+
+## Verilerin saklanması
+
+Keşifler tarayıcının **LocalStorage** alanında saklanır. Bu nedenle veriler aynı tarayıcıda ve cihazda kalır; farklı tarayıcıya veya cihaza otomatik aktarılmaz. Tarayıcı verilerini temizlemek kayıtları silebilir.
 
 ## Yerelde çalıştırma
+
+Gereksinimler: Node.js 20.19+ veya 22.12+ ve npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Üretim derlemesi için `npm run build`, derlemeyi yerelde görüntülemek için `npm run preview` kullanılır.
+Üretim sürümünü oluşturmak için:
 
-## Özellikler
+```bash
+npm run build
+```
 
-- Yemek deneyimi ekleme, listeleme, düzenleme ve silme
-- Arama, kategori filtresi ve sıralama
-- LocalStorage ile tarayıcıda kalıcı veri saklama
-- Fiyat, puan, tarih, mekân, kategori, not ve isteğe bağlı görsel bağlantısı
-- Mobil uyumlu Vue + Tailwind arayüzü
+Oluşan üretim sürümünü yerelde görüntülemek için:
 
-## Yapı
+```bash
+npm run preview
+```
 
-Özellik bazlı Clean Architecture ve MVVM yaklaşımı kullanılır. Vue görünümü `presentation/views` ve `presentation/components` içinde; ekran durumunu ve işlemlerini yöneten ViewModel composable'ı `presentation/viewmodels` içinde; veri kaynağı `data/repositories` içinde; iş modeli `domain/entities` içindedir. LocalStorage ilk sürümün deposudur.
+## Proje yapısı
+
+Proje, özellik bazlı Clean Architecture ve MVVM yaklaşımıyla düzenlenmiştir.
 
 ```text
 src/
   app/                         Uygulama kabuğu
   features/experiences/
-    domain/entities/           Yemek deneyimi modeli
+    domain/entities/           Keşif modeli
     data/repositories/         LocalStorage veri deposu
     presentation/
-      components/              Tekrar kullanılabilir Vue bileşenleri
-      viewmodels/              Composition API ViewModel
-      views/                   Sayfa görünümü
-  shared/                      Ortak arayüz ve yardımcılar
+      components/              Kartlar, formlar ve diyaloglar
+      viewmodels/              Ekran durumu ve işlemleri
+      views/                   Keşif ve favori ekranları
+  shared/                      Ortak bileşenler ve yardımcılar
 ```
-
-## GitHub güvenliği
-
-`.gitignore`, bağımlılık klasörlerini, derleme çıktısını, ortam dosyalarını, anahtar/sertifika dosyalarını, logları ve yerel IDE/işletim sistemi dosyalarını Git dışında bırakır. `.env.example` gizli değer içermez. Gerçek sırları `.env.local` dosyasında tutun; bu dosya commit edilmez. GitHub'a göndermeden önce `git status --ignored` ile durumu gözden geçirin.
-
-```bash
-git init
-git add .
-git status
-git commit -m "Create BiteMap food discovery app"
-```
-
-## Not
-
-Bu çalışma, proje yönergesinde listelenen CRUD, JavaScript kütüphanesi ve LocalStorage beklentilerini karşılayacak biçimde hazırlanmıştır. PDF'nin tam içeriği bu klasörde bulunmadığından madde madde son karşılaştırma yapılmamıştır.
 
 ## Ekran görüntüleri
 
@@ -72,8 +90,21 @@ Bu çalışma, proje yönergesinde listelenen CRUD, JavaScript kütüphanesi ve 
 
 ### Düzenleme ve silme
 
-![Keşif düzenleme ve silme işlemleri](screenshots/duzenle_sil.png)
+![Düzenleme ve silme düğmeleri](screenshots/duzenle_sil.png)
 
 ### Kişisel harita ve mekânlar
 
-![Kişisel harita ve mekânlar ekranı](screenshots/mekanyerleri.png)
+![Kişisel harita ve mekânlar](screenshots/mekanyerleri.png)
+
+## Teknolojiler
+
+- Vue 3
+- Vite
+- Tailwind CSS
+- JavaScript
+- LocalStorage
+- Lucide Icons
+
+## Güvenlik
+
+Gizli ortam dosyaları, bağımlılıklar ve derleme çıktıları `.gitignore` ile Git dışında tutulur. Gerçek gizli değerleri depoya ekleme.
