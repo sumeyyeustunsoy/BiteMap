@@ -74,6 +74,20 @@ src/
   shared/                      Ortak bileşenler ve yardımcılar
 ```
 
+## Teknolojiler
+
+- Vue 3
+- Vite
+- Tailwind CSS
+- JavaScript
+- LocalStorage
+- Lucide Icons
+
+## Güvenlik
+
+Gizli ortam dosyaları, bağımlılıklar ve derleme çıktıları `.gitignore` ile Git dışında tutulur. Gerçek gizli değerleri depoya ekleme.
+
+
 ## Ekran görüntüleri
 
 ### Ana sayfa
@@ -96,15 +110,4 @@ src/
 
 ![Kişisel harita ve mekânlar](screenshots/mekanyerleri.png)
 
-## Teknolojiler
 
-- Vue 3
-- Vite
-- Tailwind CSS
-- JavaScript
-- LocalStorage
-- Lucide Icons
-
-## Güvenlik
-
-Gizli ortam dosyaları, bağımlılıklar ve derleme çıktıları `.gitignore` ile Git dışında tutulur. Gerçek gizli değerleri depoya ekleme.
