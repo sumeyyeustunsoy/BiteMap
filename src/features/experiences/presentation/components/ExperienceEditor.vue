@@ -73,7 +73,7 @@ function submit() {
             <button type="button" class="rounded-lg px-2 py-1 text-xs font-bold text-leaf hover:bg-[#eef4df]" @click="fileInput?.click()">Değiştir</button>
             <button type="button" class="rounded-lg p-1.5 text-muted hover:bg-black/5" aria-label="Fotoğrafı kaldır" @click="removeImage"><X :size="15" /></button>
           </div>
-          <button v-else type="button" class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#b8c6ba] bg-white px-3 text-sm font-semibold text-leaf transition hover:border-leaf hover:bg-[#f2f7ec]" @click="fileInput?.click()"><ImagePlus :size="17" /> Bilgisayardan veya telefondan seç</button>
+          <button v-else type="button" class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#b8c6ba] bg-white px-3 text-sm font-semibold text-leaf transition hover:border-leaf hover:bg-[#f2f7ec]" @click="fileInput?.click()"><ImagePlus :size="17" /> Fotoğraf ekleyiniz</button>
           <p v-if="imageError" class="mt-1 text-xs font-medium text-red-600">{{ imageError }}</p>
         </div>
         <label class="sm:col-span-2"><span class="label">Kısa notun</span><textarea v-model="form.note" maxlength="240" rows="2" class="field note-field resize-none" placeholder="Tadı, porsiyonu, fiyatına değer miydi?" /></label>
