@@ -4,7 +4,11 @@ import { LocalExperienceRepository } from '../../data/repositories/LocalExperien
 
 export function useExperienceViewModel() {
   const repository = new LocalExperienceRepository()
-  const experiences = ref(repository.getAll())
+  // Eski kayıtlarda fiyat boş/metin olarak kalmışsa toplamı NaN'a düşürme.
+  const experiences = ref(repository.getAll().map((item) => {
+    const price = Number(item.price)
+    return { ...item, price: Number.isFinite(price) ? price : 0 }
+  }))
   const query = ref('')
   const category = ref('Tümü')
   const sort = ref('recent')
@@ -20,7 +24,10 @@ export function useExperienceViewModel() {
       .sort((a, b) => sort.value === 'price' ? a.price - b.price : b.date.localeCompare(a.date))
   })
   const averageRating = computed(() => experiences.value.length ? (experiences.value.reduce((sum, item) => sum + item.rating, 0) / experiences.value.length).toFixed(1) : '—')
-  const totalSpend = computed(() => experiences.value.reduce((sum, item) => sum + item.price, 0))
+  const totalSpend = computed(() => experiences.value.reduce((sum, item) => {
+    const price = Number(item.price)
+    return sum + (Number.isFinite(price) ? price : 0)
+  }, 0))
 
   function persist() { repository.saveAll(experiences.value) }
   function openCreate() { editing.value = null; editorOpen.value = true }

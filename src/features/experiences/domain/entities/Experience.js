@@ -1,9 +1,10 @@
 export function createExperience(input) {
+  const parsedPrice = Number(input.price)
   return {
     id: input.id || crypto.randomUUID(),
     name: input.name.trim(),
     place: input.place.trim(),
-    price: Number(input.price),
+    price: Number.isFinite(parsedPrice) ? parsedPrice : 0,
     rating: Number(input.rating),
     category: input.category || 'Diğer',
     note: (input.note || '').trim(),

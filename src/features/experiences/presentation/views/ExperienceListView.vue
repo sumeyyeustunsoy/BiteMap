@@ -56,7 +56,7 @@ function confirmRemove() {
       <section class="mt-7 grid gap-4 sm:grid-cols-3">
         <div class="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-5 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#eef4df] text-leaf"><Utensils :size="20" /></span><div><p class="text-xs font-semibold text-muted">Toplam keşif</p><p class="mt-0.5 text-xl font-extrabold">{{ countLabel }}</p></div></div>
         <div class="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-5 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff5dc] text-amber-600"><Star :size="20" /></span><div><p class="text-xs font-semibold text-muted">Ortalama puan</p><p class="mt-0.5 text-xl font-extrabold">{{ vm.averageRating }} <span class="text-sm font-medium text-muted">/ 5</span></p></div></div>
-        <div class="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-5 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#eaf1ee] text-leaf"><Wallet :size="20" /></span><div><p class="text-xs font-semibold text-muted">Kaydettiğin harcama</p><p class="mt-0.5 text-xl font-extrabold">{{ formatPrice(vm.totalSpend) }}</p></div></div>
+        <div class="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-5 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#eaf1ee] text-leaf"><Wallet :size="20" /></span><div><p class="text-xs font-semibold text-muted">Kaydettiğin harcama</p><p class="mt-0.5 text-xl font-extrabold">{{ formatPrice(vm.totalSpend.value) }}</p></div></div>
       </section>
 
       <section id="discover" class="mt-12 scroll-mt-24">
