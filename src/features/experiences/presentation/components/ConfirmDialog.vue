@@ -1,23 +1,39 @@
 <script setup>
 import { onBeforeUnmount, watch } from 'vue'
 import { AlertTriangle, X } from 'lucide-vue-next'
+import { lockBodyScroll, unlockBodyScroll } from '../../../../shared/utils/bodyScrollLock.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   itemName: { type: String, default: '' },
 })
 const emit = defineEmits(['close', 'confirm'])
+let bodyScrollLocked = false
 
 function handleKeydown(event) {
   if (event.key === 'Escape') emit('close')
 }
 
 watch(() => props.open, (open) => {
-  if (open) window.addEventListener('keydown', handleKeydown)
-  else window.removeEventListener('keydown', handleKeydown)
+  if (open) {
+    if (!bodyScrollLocked) {
+      lockBodyScroll()
+      bodyScrollLocked = true
+    }
+    window.addEventListener('keydown', handleKeydown)
+  } else {
+    if (bodyScrollLocked) {
+      unlockBodyScroll()
+      bodyScrollLocked = false
+    }
+    window.removeEventListener('keydown', handleKeydown)
+  }
 }, { immediate: true })
 
-onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
+onBeforeUnmount(() => {
+  if (bodyScrollLocked) unlockBodyScroll()
+  window.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <template>

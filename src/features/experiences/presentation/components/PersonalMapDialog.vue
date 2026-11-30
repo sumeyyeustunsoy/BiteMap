@@ -1,10 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { MapPin, Search, X } from 'lucide-vue-next'
+import { lockBodyScroll, unlockBodyScroll } from '../../../../shared/utils/bodyScrollLock.js'
 
 const props = defineProps({ experiences: { type: Array, required: true } })
 const emit = defineEmits(['close', 'add'])
 const searchQuery = ref('')
+lockBodyScroll()
+onBeforeUnmount(unlockBodyScroll)
 const locations = computed(() => [...new Set(props.experiences.map((item) => item.place?.trim()).filter(Boolean))])
 const filteredLocations = computed(() => {
   const query = searchQuery.value.trim().toLocaleLowerCase('tr-TR')
