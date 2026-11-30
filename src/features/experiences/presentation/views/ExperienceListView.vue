@@ -3,11 +3,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search, Plus, MapPin, Star, Wallet, SlidersHorizontal, Utensils, Compass, Map, ArrowDownUp, ChevronDown, Sparkles, X } from 'lucide-vue-next'
 import ExperienceCard from '../components/ExperienceCard.vue'
 import ExperienceEditor from '../components/ExperienceEditor.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import FavoritesView from './FavoritesView.vue'
 import { useExperienceViewModel } from '../viewmodels/useExperienceViewModel.js'
 import { formatPrice } from '../../../../shared/utils/formatters.js'
 
 const vm = useExperienceViewModel()
+const deleteTarget = ref(null)
 const currentPage = ref(window.location.hash === '#/favorites' ? 'favorites' : 'discoveries')
 function syncPageFromHistory() { currentPage.value = window.location.hash === '#/favorites' ? 'favorites' : 'discoveries' }
 function navigatePage(page) {
@@ -24,8 +26,11 @@ onMounted(() => { document.addEventListener('pointerdown', closeSortOnOutside); 
 onBeforeUnmount(() => { document.removeEventListener('pointerdown', closeSortOnOutside); window.removeEventListener('popstate', syncPageFromHistory) })
 const countLabel = computed(() => `${vm.experiences.value.length} keşif`)
 function remove(id) {
-  const item = vm.experiences.value.find((entry) => entry.id === id)
-  if (item && window.confirm(`“${item.name}” kaydını silmek istediğine emin misin?`)) vm.deleteExperience(id)
+  deleteTarget.value = vm.experiences.value.find((entry) => entry.id === id) || null
+}
+function confirmRemove() {
+  if (deleteTarget.value) vm.deleteExperience(deleteTarget.value.id)
+  deleteTarget.value = null
 }
 </script>
 
@@ -64,5 +69,6 @@ function remove(id) {
     </main>
     <FavoritesView v-else :experiences="vm.experiences.value" @edit="vm.openEdit" @delete="remove" @favorite="vm.toggleFavoriteExperience" @browse="navigatePage('discoveries')" />
     <ExperienceEditor :open="vm.editorOpen.value" :experience="vm.editing.value" @close="vm.closeEditor" @save="vm.saveExperience" />
+    <ConfirmDialog :open="Boolean(deleteTarget)" :item-name="deleteTarget?.name || ''" @close="deleteTarget = null" @confirm="confirmRemove" />
   </div>
 </template>
